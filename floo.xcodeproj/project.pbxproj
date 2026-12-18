@@ -43,6 +43,7 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		31A10EBEE46D19BCF8DB5384 /* libPods-floo.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B631416280A1F14B3E63B58 /* libPods-floo.a */; };
 		48AFC4E321B3A2A500F4CDEB /* floo-ios.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 48AFC4D921B3A2A500F4CDEB /* floo-ios.framework */; };
 		AF670F562993FB0700DE68A8 /* floo_proxy.h in Headers */ = {isa = PBXBuildFile; fileRef = AF670F4B2993FB0700DE68A8 /* floo_proxy.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		AF670F582993FB0700DE68A8 /* floo_proxy.mm in Sources */ = {isa = PBXBuildFile; fileRef = AF670F532993FB0700DE68A8 /* floo_proxy.mm */; };
@@ -90,6 +91,8 @@
 		48AFC4E221B3A2A500F4CDEB /* flooTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = flooTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		48AFC59221B3A95200F4CDEB /* floo.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = floo.h; sourceTree = "<group>"; };
 		48AFC59321B3A95200F4CDEB /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9B631416280A1F14B3E63B58 /* libPods-floo.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-floo.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		9F60BF4DD33C266C404BBBEA /* Pods-floo.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-floo.release.xcconfig"; path = "Target Support Files/Pods-floo/Pods-floo.release.xcconfig"; sourceTree = "<group>"; };
 		AF4B561E2996C78F00248DE9 /* bmx_rtc_defines.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bmx_rtc_defines.h; sourceTree = "<group>"; };
 		AF4B56252996C78F00248DE9 /* bmx_rtc_signal_service.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bmx_rtc_signal_service.h; sourceTree = "<group>"; };
 		AF4B56262996C78F00248DE9 /* bmx_rtc_engine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bmx_rtc_engine.h; sourceTree = "<group>"; };
@@ -136,6 +139,7 @@
 		B5A7668525692E2100D3776B /* bmx_defines.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bmx_defines.h; sourceTree = "<group>"; };
 		B5A7668625692E2100D3776B /* bmx_voice_attachment.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bmx_voice_attachment.h; sourceTree = "<group>"; };
 		B5A7668725692E2100D3776B /* bmx_message.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bmx_message.h; sourceTree = "<group>"; };
+		D6C0A1032C96A00100C4D6E1 /* bmx_card_content.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bmx_card_content.h; sourceTree = "<group>"; };
 		B5A7668825692E2100D3776B /* bmx_group_service.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bmx_group_service.h; sourceTree = "<group>"; };
 		B5A7668925692E2100D3776B /* bmx_network_listener.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bmx_network_listener.h; sourceTree = "<group>"; };
 		B5A7668A25692E2100D3776B /* bmx_conversation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bmx_conversation.h; sourceTree = "<group>"; };
@@ -156,6 +160,7 @@
 		B5EF3A4B21FAE0F600B28908 /* floo-iosUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "floo-iosUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B5EF3A4F21FAE0F600B28908 /* floo_iosUITests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = floo_iosUITests.m; sourceTree = "<group>"; };
 		B5EF3A5121FAE0F600B28908 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CCA05CDE68F7AAAAC77946A2 /* Pods-floo.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-floo.debug.xcconfig"; path = "Target Support Files/Pods-floo/Pods-floo.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -164,6 +169,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B5A766AC25692E2200D3776B /* libfloo.a in Frameworks */,
+				31A10EBEE46D19BCF8DB5384 /* libPods-floo.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -204,6 +210,7 @@
 			isa = PBXGroup;
 			children = (
 				4814956F21BEA9750094C367 /* MaxIM.xcworkspace */,
+				9B631416280A1F14B3E63B58 /* libPods-floo.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -241,6 +248,7 @@
 				B5EF3A4E21FAE0F600B28908 /* floo-iosUITests */,
 				48AFC4DA21B3A2A500F4CDEB /* Products */,
 				4814956E21BEA9740094C367 /* Frameworks */,
+				5359DC7FC850DAA471B473E0 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -263,6 +271,16 @@
 				48AFC59321B3A95200F4CDEB /* Info.plist */,
 			);
 			path = config;
+			sourceTree = "<group>";
+		};
+		5359DC7FC850DAA471B473E0 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				CCA05CDE68F7AAAAC77946A2 /* Pods-floo.debug.xcconfig */,
+				9F60BF4DD33C266C404BBBEA /* Pods-floo.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
 		B51454F32407B31B007BB0EA /* Private */ = {
@@ -316,6 +334,7 @@
 				B5A7668525692E2100D3776B /* bmx_defines.h */,
 				B5A7668625692E2100D3776B /* bmx_voice_attachment.h */,
 				B5A7668725692E2100D3776B /* bmx_message.h */,
+				D6C0A1032C96A00100C4D6E1 /* bmx_card_content.h */,
 				B5A7668825692E2100D3776B /* bmx_group_service.h */,
 				B5A7668925692E2100D3776B /* bmx_network_listener.h */,
 				B5A7668A25692E2100D3776B /* bmx_conversation.h */,
@@ -375,6 +394,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 48AFC4ED21B3A2A500F4CDEB /* Build configuration list for PBXNativeTarget "floo" */;
 			buildPhases = (
+				DF6761A5CD6AA5AF9DF37A84 /* [CP] Check Pods Manifest.lock */,
 				48AFC4D421B3A2A500F4CDEB /* Headers */,
 				48AFC4D521B3A2A500F4CDEB /* Sources */,
 				48AFC4D621B3A2A500F4CDEB /* Frameworks */,
@@ -616,6 +636,28 @@
 			shellPath = /bin/sh;
 			shellScript = "# shell script goes here\nmkdir -p headerDoc\nfind ./src -name \\*.h -print | xargs headerdoc2html -o headerDoc\ngatherheaderdoc headerDocexit 0\n\n";
 		};
+		DF6761A5CD6AA5AF9DF37A84 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-floo-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -822,6 +864,7 @@
 		};
 		48AFC4EE21B3A2A500F4CDEB /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = CCA05CDE68F7AAAAC77946A2 /* Pods-floo.debug.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
@@ -838,6 +881,7 @@
 				HEADER_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/config/Info.plist";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -849,7 +893,7 @@
 					"$(PROJECT_DIR)/libfloo",
 				);
 				MACH_O_TYPE = staticlib;
-				MARKETING_VERSION = 4.5.13;
+				MARKETING_VERSION = 4.6.2
 				PRODUCT_BUNDLE_IDENTIFIER = top.maxim.floo;
 				PRODUCT_NAME = "floo-ios";
 				SKIP_INSTALL = YES;
@@ -860,6 +904,7 @@
 		};
 		48AFC4EF21B3A2A500F4CDEB /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9F60BF4DD33C266C404BBBEA /* Pods-floo.release.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
@@ -876,6 +921,7 @@
 				HEADER_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/config/Info.plist";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -887,7 +933,7 @@
 					"$(PROJECT_DIR)/libfloo",
 				);
 				MACH_O_TYPE = staticlib;
-				MARKETING_VERSION = 4.5.13;
+				MARKETING_VERSION = 4.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = top.maxim.floo;
 				PRODUCT_NAME = "floo-ios";
 				SKIP_INSTALL = YES;

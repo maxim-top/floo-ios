@@ -150,6 +150,10 @@
 - (void)groupShareFileDidUpdated:(BMXGroup *)group
                       sharedFile:(BMXGroupSharedFile *)sharedFile;
 
+@optional
+/** 群消息置顶列表发生变化；content 是服务端通知 JSON。 */
+- (void)groupPinnedMessagesUpdated:(long long)groupId content:(NSString *)content;
+
 
 
 @end

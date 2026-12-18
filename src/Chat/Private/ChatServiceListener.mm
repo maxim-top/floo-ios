@@ -34,6 +34,38 @@ namespace floosdk {
             [container messageAttachmentUploadProgressChanged:message  percent:percent];
         }
     }
+
+    void ChatServiceListener::onCardUploadProgressChanged(floo::BMXMessagePtr msg,
+                                                          const std::string& itemId,
+                                                          int itemPercent,
+                                                          int totalPercent) {
+        if (container && msg) {
+            BMXMessageObject *message = [[BMXMessageObject alloc] initWithMessagePtr:msg];
+            NSString *identifier = [NSString stringWithUTF8String:itemId.c_str()] ?: @"";
+            [container cardMessageUploadProgressChanged:message itemId:identifier
+                                            itemPercent:itemPercent totalPercent:totalPercent];
+        }
+    }
+
+    void ChatServiceListener::onCardDownloadProgressChanged(floo::BMXMessagePtr msg,
+                                                            const std::string& itemId,
+                                                            int itemPercent,
+                                                            int totalPercent) {
+        if (container && msg) {
+            BMXMessageObject *message = [[BMXMessageObject alloc] initWithMessagePtr:msg];
+            NSString *identifier = [NSString stringWithUTF8String:itemId.c_str()] ?: @"";
+            [container cardMessageDownloadProgressChanged:message itemId:identifier
+                                              itemPercent:itemPercent totalPercent:totalPercent];
+        }
+    }
+
+    void ChatServiceListener::onCardMessagePrepared(floo::BMXMessagePtr msg,
+                                                     floo::BMXErrorCode error) {
+        if (container && msg) {
+            BMXMessageObject *message = [[BMXMessageObject alloc] initWithMessagePtr:msg];
+            [container cardMessagePrepared:message error:[BMXError bmx_ErrorWith:error]];
+        }
+    }
     
     void ChatServiceListener :: onRecallStatusChanged(floo::BMXMessagePtr msg, floo::BMXErrorCode error) {
         if (container && msg) {
@@ -276,4 +308,3 @@ namespace floosdk {
     }
     
 }
-

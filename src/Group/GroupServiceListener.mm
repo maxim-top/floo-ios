@@ -272,6 +272,12 @@ namespace floosdk {
             [container groupShareFileDidUpdated:g sharedFile:file];
         }
     }
+
+    void GroupServiceListener::onPinnedMessagesUpdated(int64_t groupId, const std::string& content) {
+        if (container) {
+            [container groupPinnedMessagesUpdated:(long long)groupId content:[BMXStringUtil stdToNSString:content]];
+        }
+    }
     
     void GroupServiceListener::addDelegate(id<BMXGroupServiceProtocol> delegate, dispatch_queue_t queue) {
         if (!container) {

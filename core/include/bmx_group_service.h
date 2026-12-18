@@ -50,6 +50,11 @@ public:
 
   typedef std::shared_ptr<CreateGroupOptions> CreateGroupOptionsPtr;
 
+  // Result contains the complete REST response, including data on replacement conflicts.
+  virtual BMXErrorCode getPinnedMessages(int64_t groupId, std::vector<std::string>& result) = 0;
+  virtual BMXErrorCode pinMessage(int64_t groupId, int64_t messageId, int64_t expectedReplacedMessageId, std::vector<std::string>& result) = 0;
+  virtual BMXErrorCode unpinMessage(int64_t groupId, int64_t messageId, std::vector<std::string>& result) = 0;
+
   virtual ~BMXGroupService() {}
 
   /**
@@ -169,6 +174,27 @@ public:
    * @return BMXErrorCode
    **/
   virtual BMXErrorCode getMembersNickname(BMXGroupPtr group, const std::vector<int64_t>& members, BMXGroup::MemberList& list) = 0;
+
+  /**
+   * @brief 批量获取指定群成员信息
+   * @param group 进行操作的群组
+   * @param members 要获取信息的群成员id列表
+   * @param list 返回的群成员信息列表，传入空列表在函数操作后从此处获取结果
+   * @return BMXErrorCode
+   **/
+  virtual BMXErrorCode getMembersInfo(BMXGroupPtr group, const std::vector<int64_t>& members, BMXGroup::MemberList& list) = 0;
+
+  /**
+   * @brief 搜索群成员
+   * @param group 进行操作的群组
+   * @param keyword 搜索关键词
+   * @param result 搜索结果，包含群成员列表和下一页cursor
+   * @param cursor 分页起始cursor，首次搜索传入空字符串
+   * @param pageSize 分页大小，默认20，有效范围1到100
+   * @return BMXErrorCode
+   **/
+  virtual BMXErrorCode searchMembers(BMXGroupPtr group, const std::string& keyword,
+      BMXGroupMemberResultPagePtr& result, const std::string& cursor = "", int pageSize = 20) = 0;
 
   /**
    * @brief 分页获取群组邀请列表

@@ -6,6 +6,7 @@
 #include "bmx_base_object.h"
 #include "structs4swig.h"
 #include "bmx_message_attachment.h"
+#include "bmx_card_content.h"
 #include "bmx_message_config.h"
 #include "bmx_message.h"
 #include "bmx_conversation.h"
@@ -58,6 +59,7 @@
 %include "std_vector.i"
 %include "std_string.i"
 %template(BMXMessageList) std::vector<std::shared_ptr<floo::BMXMessage>>;
+%template(BMXCardContentItemList) std::vector<std::shared_ptr<floo::BMXCardContentItem>>;
 %template(TagList) std::vector<std::string>;
 
 typedef floo::BMXConversation::Type BMXConversationType;
@@ -83,6 +85,7 @@ typedef floo::BMXConversation::Type BMXConversationType;
 %include "bmx_base_object.h"
 %include "structs4swig.h"
 %include "bmx_message_attachment.h"
+%include "bmx_card_content.h"
 %include "bmx_message_config.h"
 %include "bmx_message.h"
 %include "bmx_conversation.h"

@@ -14,11 +14,55 @@
 
 
 #import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class BMXMessageAttachment;
 @class BMXMessageConfig;
+@class UIImage;
+
+typedef NS_ENUM(NSInteger, BMXCardContentType) {
+    BMXCardContentTypeText = 0,
+    BMXCardContentTypeImage,
+    BMXCardContentTypeVoice,
+    BMXCardContentTypeVideo,
+    BMXCardContentTypeFile,
+};
+
+typedef NS_ENUM(NSInteger, BMXCardTransferStatus) {
+    BMXCardTransferStatusNotStart = 0,
+    BMXCardTransferStatusTransferring,
+    BMXCardTransferStatusSuccess,
+    BMXCardTransferStatusFailed,
+    BMXCardTransferStatusCanceled,
+};
+
+@interface BMXCardContentItem : NSObject
+
+@property (nonatomic, copy, readonly) NSString *itemId;
+@property (nonatomic, assign, readonly) BMXCardContentType type;
+@property (nonatomic, copy, readonly) NSString *text;
+@property (nonatomic, copy, readonly) NSString *localPath;
+@property (nonatomic, copy, readonly) NSString *remoteUrl;
+@property (nonatomic, copy, readonly) NSString *displayName;
+@property (nonatomic, copy, readonly) NSString *mimeType;
+@property (nonatomic, assign, readonly) long long fileLength;
+@property (nonatomic, assign, readonly) NSInteger duration;
+@property (nonatomic, assign, readonly) CGSize mediaSize;
+@property (nonatomic, copy, readonly) NSString *thumbnailPath;
+@property (nonatomic, copy, readonly) NSString *thumbnailUrl;
+@property (nonatomic, assign, readonly) BMXCardTransferStatus transferStatus;
+@property (nonatomic, assign, readonly) BOOL usesPlaceholder;
+
++ (instancetype)textItemWithId:(NSString *)itemId text:(NSString *)text;
++ (instancetype)imageItemWithId:(NSString *)itemId path:(NSString *)path displayName:(NSString *)displayName mimeType:(NSString *)mimeType size:(CGSize)size;
++ (instancetype)voiceItemWithId:(NSString *)itemId path:(NSString *)path displayName:(NSString *)displayName mimeType:(NSString *)mimeType duration:(NSInteger)duration;
++ (instancetype)videoItemWithId:(NSString *)itemId path:(NSString *)path displayName:(NSString *)displayName mimeType:(NSString *)mimeType duration:(NSInteger)duration size:(CGSize)size thumbnailPath:(nullable NSString *)thumbnailPath;
++ (instancetype)fileItemWithId:(NSString *)itemId path:(NSString *)path displayName:(NSString *)displayName mimeType:(NSString *)mimeType;
++ (UIImage *)defaultPlaceholderImage;
+
+@end
 
 
 typedef enum {
@@ -104,6 +148,10 @@ typedef enum {
 
 @property (nonatomic, strong, readonly) BMXMessageAttachment *attachment;
 
+@property (nonatomic, assign, readonly) BOOL isCardMessage;
+
+@property (nonatomic, copy, readonly) NSArray<BMXCardContentItem *> *cardContents;
+
 
 /**
  创建文本消息
@@ -120,6 +168,13 @@ typedef enum {
                                   toId:(long long)toId
                                   type:(BMXMessageType)mtype
                         conversationId:(long long )conversationId;
+
+/** 创建卡片消息；图片、语音、视频、文件合计最多10项。 */
+- (nullable instancetype)initWithBMXCardContents:(NSArray<BMXCardContentItem *> *)contents
+                                          fromId:(long long)fromId
+                                            toId:(long long)toId
+                                            type:(BMXMessageType)mtype
+                                  conversationId:(long long)conversationId;
 
 /// 创建发送命令消息(命令消息通过content字段或者extension字段存放命令信息)
 /// @param content 消息内容

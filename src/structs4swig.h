@@ -16,6 +16,9 @@ struct BMXSDKConfigHostConfig {
     int64_t mUid;
     std::string mGroupNickname;
     int64_t mCreateTime;
+    std::string mAvatar;
+    std::string mNickname;
+    std::string mUsername;
   };
 
   struct BMXGroupBannedMember {
@@ -194,5 +197,4 @@ struct BMXSDKConfigHostConfig {
     /// 允许推送结束时间
     int mPushEndTime;
   };
-
 

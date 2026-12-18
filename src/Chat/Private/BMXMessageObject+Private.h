@@ -17,6 +17,7 @@
 
 //#include "BMXMessageObject+Private.h"
 #include "bmx_message.h"
+#include "bmx_card_content.h"
 
 @protocol BMXMessageObjectPrivateDelegate <NSObject>
 
@@ -25,6 +26,13 @@
 - (instancetype)initWithMessagePtr:(floo::BMXMessagePtr)messagePtr;
 
 - (floo::BMXMessagePtr)getMessagePtr;
+
+@end
+
+@interface BMXCardContentItem (Private)
+
+- (instancetype)initWithCardContentPtr:(floo::BMXCardContentItemPtr)contentPtr;
+- (floo::BMXCardContentItemPtr)getCardContentPtr;
 
 @end
 

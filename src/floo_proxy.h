@@ -9,6 +9,7 @@
  * ----------------------------------------------------------------------------- */
 
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -1316,6 +1317,12 @@ NSString* ObjcGetErrorMessage(BMXErrorCode errorCode);
 - (NSString*)getMGroupNickname;
 - (void)setMCreateTime:(long long)value;
 - (long long)getMCreateTime;
+- (void)setMAvatar:(NSString*)value;
+- (NSString*)getMAvatar;
+- (void)setMNickname:(NSString*)value;
+- (NSString*)getMNickname;
+- (void)setMUsername:(NSString*)value;
+- (NSString*)getMUsername;
 - (void)dealloc;
 @end
 
@@ -3226,6 +3233,8 @@ NSString* ObjcGetErrorMessage(BMXErrorCode errorCode);
  **/
 - (void)groupShareFileDidUpdated:(BMXGroup *)group
                       sharedFile:(BMXGroupSharedFile *)sharedFile;
+@optional
+- (void)groupPinnedMessagesUpdated:(long long)groupId content:(NSString *)content;
 
 
 
@@ -3539,6 +3548,18 @@ NSString* ObjcGetErrorMessage(BMXErrorCode errorCode);
 - (void)deleteConversationWithConversationId:(long long)conversationId synchronize:(BOOL)synchronize;
 - (void)deleteConversationWithConversationId:(long long)conversationId;
 /**
+ * @brief 置顶会话
+ */
+- (BMXErrorCode)pinConversationWithConversationId:(long long)conversationId;
+/**
+ * @brief 取消置顶会话
+ */
+- (BMXErrorCode)unpinConversationWithConversationId:(long long)conversationId;
+/**
+ * @brief 获取置顶会话id列表
+ */
+- (BMXErrorCode)getPinnedConversationList:(ListOfLongLong*)conversationIds;
+/**
  * @brief 打开一个会话
  * @param conversationId 需要打开的会话的会话id
  * @param type 会话的类型，单聊还是群聊。
@@ -3718,6 +3739,18 @@ NSString* ObjcGetErrorMessage(BMXErrorCode errorCode);
  */
 - (void)deleteConversationWithConversationId:(long long)conversationId synchronize:(BOOL)synchronize completion:(void (^)(BMXError *aError)) resBlock;
 - (void)deleteConversationWithConversationId:(long long)conversationId completion:(void (^)(BMXError *aError)) resBlock;
+/**
+ * @brief 置顶会话
+ */
+- (void)pinConversationWithConversationId:(long long)conversationId completion:(void (^)(BMXError *aError))resBlock;
+/**
+ * @brief 取消置顶会话
+ */
+- (void)unpinConversationWithConversationId:(long long)conversationId completion:(void (^)(BMXError *aError))resBlock;
+/**
+ * @brief 获取置顶会话id列表
+ */
+- (void)getPinnedConversationListWithCompletion:(void (^)(ListOfLongLong *res, BMXError *aError))resBlock;
 /**
  * @brief 获取所有会话
  * @return BMXConversationList
@@ -5500,6 +5533,14 @@ NSString* ObjcGetErrorMessage(BMXErrorCode errorCode);
    **/
 - (BMXErrorCode)getMembersNickname:(BMXGroup*)group members:(ListOfLongLong*)members list:(BMXGroupMemberList*)list;
   /**
+   * @brief 批量获取指定群成员信息
+   **/
+- (BMXErrorCode)getMembersInfo:(BMXGroup*)group members:(ListOfLongLong*)members list:(BMXGroupMemberList*)list;
+  /**
+   * @brief 搜索群成员
+   **/
+- (BMXErrorCode)searchMembersWithGroup:(BMXGroup*)group keyword:(NSString*)keyword result:(BMXGroupMemberResultPage*)result cursor:(NSString*)cursor pageSize:(int)pageSize;
+  /**
    * @brief 分页获取群组邀请列表
    * @param result 分页获取的群组邀请列表，传入指向为空的shared_ptr对象函数执行后从此处获取结果
    * @param cursor 分页获取的起始cursor，第一次传入为空，后续传入上次操作返回的result中的cursor
@@ -5959,6 +6000,14 @@ NSString* ObjcGetErrorMessage(BMXErrorCode errorCode);
    **/
 - (void)getMembersNickname: (BMXGroup*)group members:(ListOfLongLong*)members completion:(void (^)(BMXGroupMemberList* res, BMXError *aError)) resBlock;
   /**
+   * @brief 批量获取指定群成员信息
+   **/
+- (void)getMembersInfo:(BMXGroup*)group members:(ListOfLongLong*)members completion:(void (^)(BMXGroupMemberList* res, BMXError *aError))resBlock;
+  /**
+   * @brief 搜索群成员
+   **/
+- (void)searchMembersWithGroup:(BMXGroup*)group keyword:(NSString*)keyword cursor:(NSString*)cursor pageSize:(int)pageSize completion:(void (^)(BMXGroupMemberResultPage* res, BMXError *aError))resBlock;
+  /**
    * @brief 分页获取群组邀请列表
    * @param result 分页获取的群组邀请列表，传入指向为空的shared_ptr对象函数执行后从此处获取结果
    * @param cursor 分页获取的起始cursor，第一次传入为空，后续传入上次操作返回的result中的cursor
@@ -6353,6 +6402,15 @@ NSString* ObjcGetErrorMessage(BMXErrorCode errorCode);
    * @param listener 群组变化监听者
    **/
 - (void)removeGroupListener:(id<BMXGroupServiceProtocol>)listener;
+/** 群消息置顶 SDK 接口；response 为服务器完整 JSON，completion 在主线程回调。 */
+- (void)getPinnedMessagesWithGroupId:(long long)groupId completion:(void (^)(NSString *response, BMXError *error))completion;
+- (void)pinMessageWithGroupId:(long long)groupId
+                    messageId:(long long)messageId
+ expectedReplacedMessageId:(long long)expectedReplacedMessageId
+                   completion:(void (^)(NSString *response, BMXError *error))completion;
+- (void)unpinMessageWithGroupId:(long long)groupId
+                      messageId:(long long)messageId
+                     completion:(void (^)(NSString *response, BMXError *error))completion;
 
 @end
 
@@ -7565,7 +7623,95 @@ NSString* ObjcGetErrorMessage(BMXErrorCode errorCode);
 - (void)dealloc;
 @end
 
+// Card-message bridge.
+NS_ASSUME_NONNULL_BEGIN
+
+typedef NS_ENUM(NSInteger, BMXCardItemType) {
+    BMXCardItemTypeText = 0,
+    BMXCardItemTypeImage,
+    BMXCardItemTypeVoice,
+    BMXCardItemTypeVideo,
+    BMXCardItemTypeFile,
+};
+
+typedef NS_ENUM(NSInteger, BMXCardItemTransferStatus) {
+    BMXCardItemTransferStatusNotStart = 0,
+    BMXCardItemTransferStatusTransferring,
+    BMXCardItemTransferStatusSuccess,
+    BMXCardItemTransferStatusFailed,
+    BMXCardItemTransferStatusCanceled,
+};
+
+@interface BMXCardItem : NSObject
+
+@property (nonatomic, copy, readonly) NSString *itemId;
+@property (nonatomic, assign, readonly) BMXCardItemType type;
+@property (nonatomic, copy, readonly) NSString *text;
+@property (nonatomic, copy, readonly) NSString *localPath;
+@property (nonatomic, copy, readonly) NSString *remoteUrl;
+@property (nonatomic, copy, readonly) NSString *displayName;
+@property (nonatomic, copy, readonly) NSString *mimeType;
+@property (nonatomic, assign, readonly) long long fileLength;
+@property (nonatomic, assign, readonly) NSInteger duration;
+@property (nonatomic, assign, readonly) CGSize mediaSize;
+@property (nonatomic, copy, readonly) NSString *thumbnailPath;
+@property (nonatomic, copy, readonly) NSString *thumbnailUrl;
+@property (nonatomic, assign, readonly) BMXCardItemTransferStatus transferStatus;
+@property (nonatomic, assign, readonly) BOOL usesPlaceholder;
+
++ (UIImage *)defaultPlaceholderImage;
+
++ (nullable instancetype)textItemWithId:(NSString *)itemId text:(NSString *)text;
++ (nullable instancetype)imageItemWithId:(NSString *)itemId
+                                    path:(NSString *)path
+                             displayName:(NSString *)displayName
+                                mimeType:(NSString *)mimeType
+                                    size:(CGSize)size;
++ (nullable instancetype)voiceItemWithId:(NSString *)itemId
+                                    path:(NSString *)path
+                             displayName:(NSString *)displayName
+                                mimeType:(NSString *)mimeType
+                                duration:(NSInteger)duration;
++ (nullable instancetype)videoItemWithId:(NSString *)itemId
+                                    path:(NSString *)path
+                             displayName:(NSString *)displayName
+                                mimeType:(NSString *)mimeType
+                                duration:(NSInteger)duration
+                                    size:(CGSize)size
+                           thumbnailPath:(nullable NSString *)thumbnailPath;
++ (nullable instancetype)fileItemWithId:(NSString *)itemId
+                                   path:(NSString *)path
+                            displayName:(NSString *)displayName
+                               mimeType:(NSString *)mimeType;
+
+@end
+
+@interface BMXMessage (BMXCardMessage)
+
++ (nullable BMXMessage *)bmx_cardMessageWithFrom:(long long)from
+                                               to:(long long)to
+                                             type:(BMXMessage_MessageType)type
+                                   conversationId:(long long)conversationId
+                                         contents:(NSArray<BMXCardItem *> *)contents;
+- (BOOL)bmx_isCardMessage;
+- (NSArray<BMXCardItem *> *)bmx_cardContents;
+
+@end
+
+
+@interface BMXChatService (BMXCardMessage)
+
+- (void)bmx_sendCardMessageWithMsg:(BMXMessage *)message;
+- (void)bmx_prepareCardMessageWithMsg:(BMXMessage *)message;
+- (void)bmx_retryCardMessageWithMsg:(BMXMessage *)message;
+- (void)bmx_cancelCardTransferWithMsg:(BMXMessage *)message;
+- (BOOL)bmx_isCardMessageReady:(BMXMessage *)message;
+
+@end
+
+
+NS_ASSUME_NONNULL_END
+
 #ifdef __cplusplus
 }
 #endif
-

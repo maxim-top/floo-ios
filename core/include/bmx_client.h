@@ -66,6 +66,12 @@ public:
   virtual std::string getAppStatus() = 0;
 
   /**
+   * @brief 获取API接口IP地址列表
+   * @return std::string
+   **/
+  virtual std::string getRatelIpList() = 0;
+
+  /**
    * @brief 获取用户Service
    * @return BMXUserService
    **/

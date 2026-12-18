@@ -57,6 +57,22 @@ public:
   virtual void onAttachmentUploadProgressChanged(BMXMessagePtr msg, int percent)  {}
 
   /**
+   * @brief 卡片文件项上传进度发生变化
+   **/
+  virtual void onCardUploadProgressChanged(BMXMessagePtr msg, const std::string& itemId,
+                                           int itemPercent, int totalPercent) {}
+
+  /** @brief 卡片文件项下载进度发生变化。 */
+  virtual void onCardDownloadProgressChanged(BMXMessagePtr msg, const std::string& itemId,
+                                             int itemPercent, int totalPercent) {}
+
+  /**
+   * @brief 卡片全部下载任务已经结束，可以展示。
+   * error为NoError表示全部成功，否则失败项应显示默认占位图。
+   */
+  virtual void onCardMessagePrepared(BMXMessagePtr msg, BMXErrorCode error) {}
+
+  /**
    * @brief 追加内容消息发送状态发生变化
    * @param msg 发生追加内容状态变化的消息
    * @param error 状态错误码

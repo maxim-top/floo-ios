@@ -19,6 +19,7 @@
 #include <mutex>
 #include "bmx_base_object.h"
 #include "bmx_message_attachment.h"
+#include "bmx_card_content.h"
 #include "bmx_message_config.h"
 
 namespace floo {
@@ -475,6 +476,19 @@ public:
   static BMXMessagePtr createMessage(int64_t from, int64_t to, MessageType type, int64_t conversationId, const std::string& content);
 
   /**
+   * @brief 创建发送卡片消息。线上仍按文本消息发送，文件项由ChatService预上传。
+   */
+  static BMXMessagePtr createCardMessage(int64_t from, int64_t to, MessageType type,
+                                         int64_t conversationId,
+                                         const BMXCardContentItemList& items);
+
+  /** @brief 是否为合法卡片消息或本地卡片草稿。 */
+  bool isCardMessage();
+
+  /** @brief 按原始顺序返回卡片内容项。 */
+  BMXCardContentItemList cardContentItems();
+
+  /**
    * @brief 创建发送附件消息
    * @param from 消息发送者
    * @param to 消息接收者
@@ -568,6 +582,7 @@ private:
   BMXMessage& operator=(const BMXMessage&);
   BMXMessage(int64_t msgId, int64_t from, int64_t to, MessageType type, int64_t conversationId, ContentType contentType);
   friend BMXChatService;
+  friend class BMXChatServiceImpl;
 
   int64_t mMsgId;
   int64_t mClientMsgId;
@@ -587,6 +602,7 @@ private:
   std::string mContent;
   ContentType mContentType;
   BMXMessageAttachmentPtr mAttachment;
+  BMXCardContentItemList mCardContentItems;
   BMXMessageConfigPtr mConfig;
   JSON mExtension;
   DeliveryQos mDeliveryQos;

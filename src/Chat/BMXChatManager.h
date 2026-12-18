@@ -51,6 +51,21 @@ typedef enum {
  **/
 - (void)sendMessage:(BMXMessageObject *)message;
 
+/** 发送卡片消息；全部文件类附件上传成功后才投递文本消息。 */
+- (void)sendCardMessage:(BMXMessageObject *)message;
+
+/** 准备卡片本地资源；全部任务结束后卡片可展示，失败项使用默认图片。 */
+- (void)prepareCardMessage:(BMXMessageObject *)message;
+
+/** 重试卡片中失败或取消的下载项。 */
+- (void)retryCardMessage:(BMXMessageObject *)message;
+
+/** 取消卡片当前上传或下载。 */
+- (void)cancelCardTransfer:(BMXMessageObject *)message;
+
+/** 卡片是否已经可以展示。 */
+- (BOOL)isCardMessageReady:(BMXMessageObject *)message;
+
 /**
  重新发送消息，消息状态变化会通过listener通知
  **/

@@ -10,6 +10,7 @@
 #include "floo_proxy.h"
 #include "floo_wrap.h"
 #include <string>
+#include <vector>
 @interface BMXStringUtil : NSObject
 /*
  *  NSString类型转换为string类型
@@ -933,6 +934,7 @@ BMXMessageConfig* ObjcDecodeBMXMessageConfig(NSString* config) {
    * @param sharedFile 更新的群共享文件
    **/
 - (void)onSharedFileUpdatedWithGroup:(BMXGroup*)group sharedFile:(BMXGroupSharedFile*)sharedFile;
+- (void)onPinnedMessagesUpdatedWithGroupId:(long long)groupId content:(NSString*)content;
   /**
    * @brief 添加黑名单
    * @param group 添加黑名单的群组
@@ -2252,6 +2254,7 @@ const int CONNECT_MAX_RETRY = (const int) _wrap_CONNECT_MAX_RETRY_get();
          * 共享文件更新文件名
          **/
         virtual void onSharedFileUpdated(floo::BMXGroupPtr group, floo::BMXGroup::SharedFilePtr sharedFile) override;
+        virtual void onPinnedMessagesUpdated(int64_t groupId, const std::string& content) override;
         
         
         virtual void addDelegate(id<BMXGroupServiceProtocol> delegate, dispatch_queue_t queue);
@@ -2566,6 +2569,12 @@ const int CONNECT_MAX_RETRY = (const int) _wrap_CONNECT_MAX_RETRY_get();
             BMXGroup *g = [[[BMXGroup alloc] init] initWithCptr:pGroup swigOwnCObject:NO];
             BMXGroupSharedFile *file = [[[BMXGroupSharedFile alloc] init] initWithCptr:pSharedFile swigOwnCObject:NO];
             [container groupShareFileDidUpdated:g sharedFile:file];
+        }
+    }
+
+    void GroupServiceListener::onPinnedMessagesUpdated(int64_t groupId, const std::string& content) {
+        if (container) {
+            [container groupPinnedMessagesUpdated:(long long)groupId content:[BMXStringUtil stdToNSString:content]];
         }
     }
     
@@ -3372,6 +3381,30 @@ void ChatServiceListener::removeDelegate(id<BMXChatServiceProtocol> delegate) {
 
 - (long long)getMCreateTime {
    return _wrap_BMXGroupMember_mCreateTime_get(self.swigCPtr); 
+}
+
+- (void)setMAvatar:(NSString*)value {
+  _wrap_BMXGroupMember_mAvatar_set(self.swigCPtr, value);
+}
+
+- (NSString*)getMAvatar {
+  return _wrap_BMXGroupMember_mAvatar_get(self.swigCPtr);
+}
+
+- (void)setMNickname:(NSString*)value {
+  _wrap_BMXGroupMember_mNickname_set(self.swigCPtr, value);
+}
+
+- (NSString*)getMNickname {
+  return _wrap_BMXGroupMember_mNickname_get(self.swigCPtr);
+}
+
+- (void)setMUsername:(NSString*)value {
+  _wrap_BMXGroupMember_mUsername_set(self.swigCPtr, value);
+}
+
+- (NSString*)getMUsername {
+  return _wrap_BMXGroupMember_mUsername_get(self.swigCPtr);
 }
 
 - (void)dealloc {
@@ -6786,6 +6819,18 @@ void ChatServiceListener::removeDelegate(id<BMXChatServiceProtocol> delegate) {
   _wrap_BMXChatService_deleteConversation__SWIG_1(self.swigCPtr, conversationId);
 }
 
+- (BMXErrorCode)pinConversationWithConversationId:(long long)conversationId {
+  return (BMXErrorCode)_wrap_BMXChatService_pinConversation(self.swigCPtr, conversationId);
+}
+
+- (BMXErrorCode)unpinConversationWithConversationId:(long long)conversationId {
+  return (BMXErrorCode)_wrap_BMXChatService_unpinConversation(self.swigCPtr, conversationId);
+}
+
+- (BMXErrorCode)getPinnedConversationList:(ListOfLongLong*)conversationIds {
+  return (BMXErrorCode)_wrap_BMXChatService_getPinnedConversationList(self.swigCPtr, conversationIds.swigCPtr);
+}
+
 - (BMXConversation*)openConversationWithConversationId:(long long)conversationId type:(BMXConversation_Type)type createIfNotExist:(BOOL)createIfNotExist {
      void* cPtr = _wrap_BMXChatService_openConversation__SWIG_0(self.swigCPtr, conversationId, (int)type, createIfNotExist);
      BMXConversation* ret = nil;
@@ -7017,6 +7062,24 @@ void ChatServiceListener::removeDelegate(id<BMXChatServiceProtocol> delegate) {
     [BMXAsync async:^BMXErrorCode{
         _wrap_BMXChatService_deleteConversation__SWIG_1(self.swigCPtr, conversationId);
         return BMXErrorCode_NoError;
+    } completion:resBlock];
+}
+
+- (void)pinConversationWithConversationId:(long long)conversationId completion:(void (^)(BMXError *aError))resBlock {
+    [BMXAsync async:^BMXErrorCode{
+        return (BMXErrorCode)_wrap_BMXChatService_pinConversation(self.swigCPtr, conversationId);
+    } completion:resBlock];
+}
+
+- (void)unpinConversationWithConversationId:(long long)conversationId completion:(void (^)(BMXError *aError))resBlock {
+    [BMXAsync async:^BMXErrorCode{
+        return (BMXErrorCode)_wrap_BMXChatService_unpinConversation(self.swigCPtr, conversationId);
+    } completion:resBlock];
+}
+
+- (void)getPinnedConversationListWithCompletion:(void (^)(ListOfLongLong *res, BMXError *aError))resBlock {
+    [BMXAsync asyncWithListOfLongLong:^BMXErrorCode(ListOfLongLong *res) {
+        return (BMXErrorCode)_wrap_BMXChatService_getPinnedConversationList(self.swigCPtr, res.swigCPtr);
     } completion:resBlock];
 }
 
@@ -8166,8 +8229,8 @@ static BMXClient *sharedClient = nil;
 - (NSString*)path {
   {
       NSString *path = _wrap_BMXFileAttachment_path(self.swigCPtr);
-      if (![path containsString:sharedClient.getChatServiceImpl.attachmentDir]) {
-          path = [sharedClient.getChatServiceImpl.attachmentDir stringByAppendingPathComponent:path];
+      if (![path containsString:[[[BMXClient sharedClient] chatService] attachmentDir]]) {
+          path = [[[[BMXClient sharedClient] chatService] attachmentDir] stringByAppendingPathComponent:path];
       }
       return path;
   }
@@ -11301,6 +11364,34 @@ private:
 @end
 
 
+#include "bmx_group_service.h"
+
+static void MAXRunPinnedMessageRequest(BMXGroupService *service,
+                                       long long groupId,
+                                       long long messageId,
+                                       long long expectedReplacedMessageId,
+                                       NSInteger action,
+                                       void (^completion)(NSString *response, BMXError *error)) {
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        std::vector<std::string> response;
+        floo::BMXGroupService *groupService = static_cast<floo::BMXGroupService *>(service.swigCPtr);
+        floo::BMXErrorCode code = floo::BMXErrorCode::InvalidParam;
+        if (groupService) {
+            switch (action) {
+                case 0: code = groupService->getPinnedMessages(groupId, response); break;
+                case 1: code = groupService->pinMessage(groupId, messageId, expectedReplacedMessageId, response); break;
+                case 2: code = groupService->unpinMessage(groupId, messageId, response); break;
+                default: break;
+            }
+        }
+        NSString *responseString = response.empty() ? nil : [BMXStringUtil stdToNSString:response.front()];
+        BMXError *error = [BMXError errorCode:(BMXErrorCode)code];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (completion) completion(responseString, error);
+        });
+    });
+}
+
 @implementation BMXGroupService
 {
     GroupServiceListener *groupListener;
@@ -11384,6 +11475,14 @@ private:
 
 - (BMXErrorCode)getMembersNickname:(BMXGroup*)group members:(ListOfLongLong*)members list:(BMXGroupMemberList*)list {
    return (BMXErrorCode)_wrap_BMXGroupService_getMembersNickname(self.swigCPtr, group.swigCPtr, members.swigCPtr, list.swigCPtr);
+}
+
+- (BMXErrorCode)getMembersInfo:(BMXGroup*)group members:(ListOfLongLong*)members list:(BMXGroupMemberList*)list {
+   return (BMXErrorCode)_wrap_BMXGroupService_getMembersInfo(self.swigCPtr, group.swigCPtr, members.swigCPtr, list.swigCPtr);
+}
+
+- (BMXErrorCode)searchMembersWithGroup:(BMXGroup*)group keyword:(NSString*)keyword result:(BMXGroupMemberResultPage*)result cursor:(NSString*)cursor pageSize:(int)pageSize {
+   return (BMXErrorCode)_wrap_BMXGroupService_searchMembers__SWIG_0(self.swigCPtr, group.swigCPtr, keyword, result.swigCPtr, cursor, pageSize);
 }
 
 - (BMXErrorCode)getInvitationList:(BMXGroupInvitationPage*)result cursor:(NSString*)cursor pageSize:(int)pageSize {
@@ -11706,6 +11805,18 @@ private:
 - (void)getMembersNickname: (BMXGroup*)group members:(ListOfLongLong*)members completion:(void (^)(BMXGroupMemberList* res, BMXError *aError)) resBlock {
     [BMXAsync asyncWithBMXGroupMemberList:^BMXErrorCode(BMXGroupMemberList *res) {
         return (BMXErrorCode)_wrap_BMXGroupService_getMembersNickname(self.swigCPtr, group.swigCPtr, members.swigCPtr, res.swigCPtr);
+    } completion:resBlock];
+}
+
+- (void)getMembersInfo:(BMXGroup*)group members:(ListOfLongLong*)members completion:(void (^)(BMXGroupMemberList* res, BMXError *aError))resBlock {
+    [BMXAsync asyncWithBMXGroupMemberList:^BMXErrorCode(BMXGroupMemberList *res) {
+        return (BMXErrorCode)_wrap_BMXGroupService_getMembersInfo(self.swigCPtr, group.swigCPtr, members.swigCPtr, res.swigCPtr);
+    } completion:resBlock];
+}
+
+- (void)searchMembersWithGroup:(BMXGroup*)group keyword:(NSString*)keyword cursor:(NSString*)cursor pageSize:(int)pageSize completion:(void (^)(BMXGroupMemberResultPage* res, BMXError *aError))resBlock {
+    [BMXAsync asyncWithBMXGroupMemberResultPage:^BMXErrorCode(BMXGroupMemberResultPage *res) {
+        return (BMXErrorCode)_wrap_BMXGroupService_searchMembers__SWIG_0(self.swigCPtr, group.swigCPtr, keyword, res.swigCPtr, cursor, pageSize);
     } completion:resBlock];
 }
 
@@ -12075,6 +12186,23 @@ private:
     }
 }
 
+- (void)getPinnedMessagesWithGroupId:(long long)groupId completion:(void (^)(NSString *response, BMXError *error))completion {
+    MAXRunPinnedMessageRequest(self, groupId, 0, 0, 0, completion);
+}
+
+- (void)pinMessageWithGroupId:(long long)groupId
+                    messageId:(long long)messageId
+ expectedReplacedMessageId:(long long)expectedReplacedMessageId
+                   completion:(void (^)(NSString *response, BMXError *error))completion {
+    MAXRunPinnedMessageRequest(self, groupId, messageId, expectedReplacedMessageId, 1, completion);
+}
+
+- (void)unpinMessageWithGroupId:(long long)groupId
+                      messageId:(long long)messageId
+                     completion:(void (^)(NSString *response, BMXError *error))completion {
+    MAXRunPinnedMessageRequest(self, groupId, messageId, 0, 2, completion);
+}
+
 @end
 
 
@@ -12167,8 +12295,8 @@ private:
 - (NSString*)thumbnailPath {
   {
     NSString *path = _wrap_BMXImageAttachment_thumbnailPath(self.swigCPtr);
-    if (![path containsString:sharedClient.getChatServiceImpl.attachmentDir]) {
-        path = [sharedClient.getChatServiceImpl.attachmentDir stringByAppendingPathComponent:path];
+    if (![path containsString:[[[BMXClient sharedClient] chatService] attachmentDir]]) {
+        path = [[[[BMXClient sharedClient] chatService] attachmentDir] stringByAppendingPathComponent:path];
     }
     return path;
   }
@@ -14348,8 +14476,8 @@ private:
 - (NSString*)thumbnailPath {
   {
       NSString *path = _wrap_BMXVideoAttachment_thumbnailPath(self.swigCPtr);
-      if (![path containsString:sharedClient.getChatServiceImpl.attachmentDir]) {
-          path = [sharedClient.getChatServiceImpl.attachmentDir stringByAppendingPathComponent:path];
+      if (![path containsString:[[[BMXClient sharedClient] chatService] attachmentDir]]) {
+          path = [[[[BMXClient sharedClient] chatService] attachmentDir] stringByAppendingPathComponent:path];
       }
       return path;
   }
@@ -14589,6 +14717,10 @@ private:
 
 - (void)onSharedFileUpdatedWithGroup:(BMXGroup*)group sharedFile:(BMXGroupSharedFile*)sharedFile {
   _wrap_BMXGroupServiceListener_onSharedFileUpdated(self.swigCPtr, group.swigCPtr, sharedFile.swigCPtr);
+}
+
+- (void)onPinnedMessagesUpdatedWithGroupId:(long long)groupId content:(NSString*)content {
+  _wrap_BMXGroupServiceListener_onPinnedMessagesUpdated(self.swigCPtr, groupId, content);
 }
 
 - (void)onBlockListAddedWithGroup:(BMXGroup*)group members:(ListOfLongLong*)members {
@@ -15003,3 +15135,219 @@ private:
 
 @end
 
+// Card-message bridge.
+#include "bmx_card_content.h"
+#include "bmx_chat_service.h"
+#include "bmx_message.h"
+
+namespace {
+
+static std::string BMXCardStdString(NSString *value) {
+    return value.length > 0 ? std::string(value.UTF8String ?: "") : std::string();
+}
+
+static NSString *BMXCardNSString(const std::string& value) {
+    return value.empty() ? @"" : ([NSString stringWithUTF8String:value.c_str()] ?: @"");
+}
+
+static floo::BMXMessagePtr BMXCardMessagePtr(BMXMessage *message) {
+    if (!message || !message.swigCPtr) return floo::BMXMessagePtr();
+    return *static_cast<floo::BMXMessagePtr *>(message.swigCPtr);
+}
+
+static floo::BMXChatService *BMXCardChatService(BMXChatService *service) {
+    return service && service.swigCPtr
+        ? static_cast<floo::BMXChatService *>(service.swigCPtr)
+        : nullptr;
+}
+
+}  // namespace
+
+
+@interface BMXCardItem ()
+@property (nonatomic, assign) void *cardContentStorage;
+- (instancetype)initWithContent:(const floo::BMXCardContentItemPtr&)content;
+- (floo::BMXCardContentItemPtr)coreContent;
+@end
+
+
+@implementation BMXCardItem
+
++ (UIImage *)defaultPlaceholderImage {
+    CGSize size = CGSizeMake(64, 64);
+    UIGraphicsBeginImageContextWithOptions(size, NO, 0);
+    [[UIColor colorWithWhite:0.92 alpha:1] setFill];
+    UIRectFill((CGRect){CGPointZero, size});
+    NSDictionary *attributes = @{
+        NSFontAttributeName: [UIFont boldSystemFontOfSize:28],
+        NSForegroundColorAttributeName: [UIColor colorWithWhite:0.55 alpha:1]
+    };
+    NSString *mark = @"!";
+    CGSize markSize = [mark sizeWithAttributes:attributes];
+    [mark drawAtPoint:CGPointMake((size.width - markSize.width) / 2,
+                                  (size.height - markSize.height) / 2)
+        withAttributes:attributes];
+    UIImage *image = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    return image;
+}
+
+- (instancetype)initWithContent:(const floo::BMXCardContentItemPtr&)content {
+    if (!content) return nil;
+    if (self = [super init]) {
+        _cardContentStorage = new floo::BMXCardContentItemPtr(content);
+    }
+    return self;
+}
+
+- (void)dealloc {
+    delete static_cast<floo::BMXCardContentItemPtr *>(_cardContentStorage);
+    _cardContentStorage = nullptr;
+}
+
+- (floo::BMXCardContentItemPtr)coreContent {
+    if (!_cardContentStorage) return floo::BMXCardContentItemPtr();
+    return *static_cast<floo::BMXCardContentItemPtr *>(_cardContentStorage);
+}
+
++ (instancetype)textItemWithId:(NSString *)itemId text:(NSString *)text {
+    return [[self alloc] initWithContent:floo::BMXCardContentItem::createText(
+        BMXCardStdString(itemId), BMXCardStdString(text))];
+}
+
++ (instancetype)imageItemWithId:(NSString *)itemId
+                            path:(NSString *)path
+                     displayName:(NSString *)displayName
+                        mimeType:(NSString *)mimeType
+                            size:(CGSize)size {
+    return [[self alloc] initWithContent:floo::BMXCardContentItem::createImage(
+        BMXCardStdString(itemId), BMXCardStdString(path), BMXCardStdString(displayName),
+        BMXCardStdString(mimeType), size.width, size.height)];
+}
+
++ (instancetype)voiceItemWithId:(NSString *)itemId
+                            path:(NSString *)path
+                     displayName:(NSString *)displayName
+                        mimeType:(NSString *)mimeType
+                        duration:(NSInteger)duration {
+    return [[self alloc] initWithContent:floo::BMXCardContentItem::createVoice(
+        BMXCardStdString(itemId), BMXCardStdString(path), BMXCardStdString(displayName),
+        BMXCardStdString(mimeType), (int)duration)];
+}
+
++ (instancetype)videoItemWithId:(NSString *)itemId
+                            path:(NSString *)path
+                     displayName:(NSString *)displayName
+                        mimeType:(NSString *)mimeType
+                        duration:(NSInteger)duration
+                            size:(CGSize)size
+                   thumbnailPath:(NSString *)thumbnailPath {
+    return [[self alloc] initWithContent:floo::BMXCardContentItem::createVideo(
+        BMXCardStdString(itemId), BMXCardStdString(path), BMXCardStdString(displayName),
+        BMXCardStdString(mimeType), (int)duration, size.width, size.height,
+        BMXCardStdString(thumbnailPath))];
+}
+
++ (instancetype)fileItemWithId:(NSString *)itemId
+                           path:(NSString *)path
+                    displayName:(NSString *)displayName
+                       mimeType:(NSString *)mimeType {
+    return [[self alloc] initWithContent:floo::BMXCardContentItem::createFile(
+        BMXCardStdString(itemId), BMXCardStdString(path), BMXCardStdString(displayName),
+        BMXCardStdString(mimeType))];
+}
+
+- (NSString *)itemId { return BMXCardNSString(self.coreContent->itemId()); }
+- (BMXCardItemType)type { return (BMXCardItemType)self.coreContent->type(); }
+- (NSString *)text { return BMXCardNSString(self.coreContent->text()); }
+- (NSString *)localPath { return BMXCardNSString(self.coreContent->localPath()); }
+- (NSString *)remoteUrl { return BMXCardNSString(self.coreContent->remoteUrl()); }
+- (NSString *)displayName { return BMXCardNSString(self.coreContent->displayName()); }
+- (NSString *)mimeType { return BMXCardNSString(self.coreContent->mimeType()); }
+- (long long)fileLength { return self.coreContent->fileLength(); }
+- (NSInteger)duration { return self.coreContent->duration(); }
+- (CGSize)mediaSize { return CGSizeMake(self.coreContent->width(), self.coreContent->height()); }
+- (NSString *)thumbnailPath { return BMXCardNSString(self.coreContent->thumbnailPath()); }
+- (NSString *)thumbnailUrl { return BMXCardNSString(self.coreContent->thumbnailUrl()); }
+- (BMXCardItemTransferStatus)transferStatus {
+    return (BMXCardItemTransferStatus)self.coreContent->transferStatus();
+}
+- (BOOL)usesPlaceholder { return self.coreContent->usesPlaceholder(); }
+
+@end
+
+
+@implementation BMXMessage (BMXCardMessage)
+
++ (BMXMessage *)bmx_cardMessageWithFrom:(long long)from
+                                      to:(long long)to
+                                    type:(BMXMessage_MessageType)type
+                          conversationId:(long long)conversationId
+                                contents:(NSArray<BMXCardItem *> *)contents {
+    floo::BMXCardContentItemList coreContents;
+    coreContents.reserve(contents.count);
+    for (id value in contents) {
+        if (![value isKindOfClass:[BMXCardItem class]]) return nil;
+        floo::BMXCardContentItemPtr content = [(BMXCardItem *)value coreContent];
+        if (!content) return nil;
+        coreContents.push_back(content);
+    }
+    floo::BMXMessagePtr message = floo::BMXMessage::createCardMessage(
+        from, to, (floo::BMXMessage::MessageType)type, conversationId, coreContents);
+    if (!message) return nil;
+    return [[BMXMessage alloc] initWithCptr:new floo::BMXMessagePtr(message) swigOwnCObject:YES];
+}
+
+- (BOOL)bmx_isCardMessage {
+    floo::BMXMessagePtr message = BMXCardMessagePtr(self);
+    return message && message->isCardMessage();
+}
+
+- (NSArray<BMXCardItem *> *)bmx_cardContents {
+    floo::BMXMessagePtr message = BMXCardMessagePtr(self);
+    if (!message) return @[];
+    floo::BMXCardContentItemList contents = message->cardContentItems();
+    NSMutableArray<BMXCardItem *> *result = [NSMutableArray arrayWithCapacity:contents.size()];
+    for (const auto& content : contents) {
+        BMXCardItem *item = [[BMXCardItem alloc] initWithContent:content];
+        if (item) [result addObject:item];
+    }
+    return result.copy;
+}
+
+@end
+
+
+@implementation BMXChatService (BMXCardMessage)
+
+- (void)bmx_sendCardMessageWithMsg:(BMXMessage *)message {
+    floo::BMXChatService *service = BMXCardChatService(self);
+    floo::BMXMessagePtr coreMessage = BMXCardMessagePtr(message);
+    if (service && coreMessage) service->sendCardMessage(coreMessage);
+}
+
+- (void)bmx_prepareCardMessageWithMsg:(BMXMessage *)message {
+    floo::BMXChatService *service = BMXCardChatService(self);
+    floo::BMXMessagePtr coreMessage = BMXCardMessagePtr(message);
+    if (service && coreMessage) service->prepareCardMessage(coreMessage);
+}
+
+- (void)bmx_retryCardMessageWithMsg:(BMXMessage *)message {
+    floo::BMXChatService *service = BMXCardChatService(self);
+    floo::BMXMessagePtr coreMessage = BMXCardMessagePtr(message);
+    if (service && coreMessage) service->retryCardMessage(coreMessage);
+}
+
+- (void)bmx_cancelCardTransferWithMsg:(BMXMessage *)message {
+    floo::BMXChatService *service = BMXCardChatService(self);
+    floo::BMXMessagePtr coreMessage = BMXCardMessagePtr(message);
+    if (service && coreMessage) service->cancelCardTransfer(coreMessage);
+}
+
+- (BOOL)bmx_isCardMessageReady:(BMXMessage *)message {
+    floo::BMXChatService *service = BMXCardChatService(self);
+    floo::BMXMessagePtr coreMessage = BMXCardMessagePtr(message);
+    return service && coreMessage && service->isCardMessageReady(coreMessage);
+}
+
+@end

@@ -35,6 +35,12 @@ namespace floosdk {
          * 附件上传进度发送变化
          **/
         virtual void onAttachmentUploadProgressChanged(floo::BMXMessagePtr msg, int percent)  override;
+
+        virtual void onCardUploadProgressChanged(floo::BMXMessagePtr msg, const std::string& itemId,
+                                                 int itemPercent, int totalPercent) override;
+        virtual void onCardDownloadProgressChanged(floo::BMXMessagePtr msg, const std::string& itemId,
+                                                   int itemPercent, int totalPercent) override;
+        virtual void onCardMessagePrepared(floo::BMXMessagePtr msg, floo::BMXErrorCode error) override;
         
         /**
          * 消息撤回状态发送变化
@@ -116,6 +122,5 @@ namespace floosdk {
         NSObject *containerLock;
     };
 }
-
 
 

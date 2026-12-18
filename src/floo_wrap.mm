@@ -2586,6 +2586,84 @@ long long _wrap_BMXGroupMember_mCreateTime_get(void* imarg1) {
   return imresult;
 }
 
+void _wrap_BMXGroupMember_mAvatar_set(void* imarg1, NSString* imarg2) {
+  long long larg1 = (long long)imarg1;
+  floo::BMXGroup::MemberPtr arg1;
+  floo::BMXGroup::MemberPtr *argp1 = *(floo::BMXGroup::MemberPtr **)&larg1;
+  if (argp1) arg1 = *argp1;
+  if (!imarg2) {
+    NSException* anException = [NSException exceptionWithName:@"NullPointerException"
+      reason:@"null std::string" userInfo:nil];
+    @throw anException;
+  }
+  std::string value(getStdString(imarg2));
+  if (arg1) arg1->mAvatar = value;
+}
+
+NSString* _wrap_BMXGroupMember_mAvatar_get(void* imarg1) {
+  long long larg1 = (long long)imarg1;
+  floo::BMXGroup::MemberPtr arg1;
+  floo::BMXGroup::MemberPtr *argp1 = *(floo::BMXGroup::MemberPtr **)&larg1;
+  if (argp1) arg1 = *argp1;
+  NSString* imresult = [NSString stringWithUTF8String:arg1->mAvatar.c_str()];
+#if !__has_feature(objc_arc)
+  [imresult autorelease];
+#endif
+  return imresult;
+}
+
+void _wrap_BMXGroupMember_mNickname_set(void* imarg1, NSString* imarg2) {
+  long long larg1 = (long long)imarg1;
+  floo::BMXGroup::MemberPtr arg1;
+  floo::BMXGroup::MemberPtr *argp1 = *(floo::BMXGroup::MemberPtr **)&larg1;
+  if (argp1) arg1 = *argp1;
+  if (!imarg2) {
+    NSException* anException = [NSException exceptionWithName:@"NullPointerException"
+      reason:@"null std::string" userInfo:nil];
+    @throw anException;
+  }
+  std::string value(getStdString(imarg2));
+  if (arg1) arg1->mNickname = value;
+}
+
+NSString* _wrap_BMXGroupMember_mNickname_get(void* imarg1) {
+  long long larg1 = (long long)imarg1;
+  floo::BMXGroup::MemberPtr arg1;
+  floo::BMXGroup::MemberPtr *argp1 = *(floo::BMXGroup::MemberPtr **)&larg1;
+  if (argp1) arg1 = *argp1;
+  NSString* imresult = [NSString stringWithUTF8String:arg1->mNickname.c_str()];
+#if !__has_feature(objc_arc)
+  [imresult autorelease];
+#endif
+  return imresult;
+}
+
+void _wrap_BMXGroupMember_mUsername_set(void* imarg1, NSString* imarg2) {
+  long long larg1 = (long long)imarg1;
+  floo::BMXGroup::MemberPtr arg1;
+  floo::BMXGroup::MemberPtr *argp1 = *(floo::BMXGroup::MemberPtr **)&larg1;
+  if (argp1) arg1 = *argp1;
+  if (!imarg2) {
+    NSException* anException = [NSException exceptionWithName:@"NullPointerException"
+      reason:@"null std::string" userInfo:nil];
+    @throw anException;
+  }
+  std::string value(getStdString(imarg2));
+  if (arg1) arg1->mUsername = value;
+}
+
+NSString* _wrap_BMXGroupMember_mUsername_get(void* imarg1) {
+  long long larg1 = (long long)imarg1;
+  floo::BMXGroup::MemberPtr arg1;
+  floo::BMXGroup::MemberPtr *argp1 = *(floo::BMXGroup::MemberPtr **)&larg1;
+  if (argp1) arg1 = *argp1;
+  NSString* imresult = [NSString stringWithUTF8String:arg1->mUsername.c_str()];
+#if !__has_feature(objc_arc)
+  [imresult autorelease];
+#endif
+  return imresult;
+}
+
 void* _wrap_new_BMXGroupBannedMember() {
   void* imresult = 0 ;
   BMXGroupBannedMember *result = 0 ;
@@ -10674,6 +10752,27 @@ void _wrap_BMXChatService_deleteConversation__SWIG_1(void* imarg1, long long ima
   (arg1)->deleteConversation(arg2);
 }
 
+int _wrap_BMXChatService_pinConversation(void* imarg1, long long imarg2) {
+  floo::BMXChatService *arg1 = (floo::BMXChatService *)imarg1;
+  int64_t arg2 = (int64_t)imarg2;
+  floo::BMXErrorCode result = arg1->pinConversation(arg2);
+  return (int)result;
+}
+
+int _wrap_BMXChatService_unpinConversation(void* imarg1, long long imarg2) {
+  floo::BMXChatService *arg1 = (floo::BMXChatService *)imarg1;
+  int64_t arg2 = (int64_t)imarg2;
+  floo::BMXErrorCode result = arg1->unpinConversation(arg2);
+  return (int)result;
+}
+
+int _wrap_BMXChatService_getPinnedConversationList(void* imarg1, void* imarg2) {
+  floo::BMXChatService *arg1 = (floo::BMXChatService *)imarg1;
+  std::vector<int64_t> *arg2 = (std::vector<int64_t> *)imarg2;
+  floo::BMXErrorCode result = arg1->getPinnedConversationList(*arg2);
+  return (int)result;
+}
+
 void* _wrap_BMXChatService_openConversation__SWIG_0(void* imarg1, long long imarg2, int imarg3, BOOL imarg4) {
   floo::BMXChatService *arg1 = (floo::BMXChatService *) 0 ;
   int64_t arg2 ;
@@ -17758,6 +17857,34 @@ int _wrap_BMXGroupService_getMembersNickname(void* imarg1, void* imarg2, void* i
   return imresult;
 }
 
+int _wrap_BMXGroupService_getMembersInfo(void* imarg1, void* imarg2, void* imarg3, void* imarg4) {
+  floo::BMXGroupService *arg1 = (floo::BMXGroupService *)imarg1;
+  floo::BMXGroupPtr *argp2 = (floo::BMXGroupPtr *)imarg2;
+  std::vector<int64_t> *arg3 = (std::vector<int64_t> *)imarg3;
+  floo::BMXGroup::MemberList *arg4 = (floo::BMXGroup::MemberList *)imarg4;
+  floo::BMXErrorCode result = arg1->getMembersInfo(*argp2, *arg3, *arg4);
+  return (int)result;
+}
+
+int _wrap_BMXGroupService_searchMembers__SWIG_0(void* imarg1, void* imarg2, NSString* imarg3, void* imarg4, NSString* imarg5, int imarg6) {
+  floo::BMXGroupService *arg1 = (floo::BMXGroupService *)imarg1;
+  floo::BMXGroupPtr *argp2 = (floo::BMXGroupPtr *)imarg2;
+  floo::BMXGroupMemberResultPage *arg4 = (floo::BMXGroupMemberResultPage *)imarg4;
+  if (!imarg3 || !imarg5) {
+    NSException* anException = [NSException exceptionWithName:@"NullPointerException"
+      reason:@"null std::string" userInfo:nil];
+    @throw anException;
+  }
+  std::string keyword(getStdString(imarg3));
+  std::string cursor(getStdString(imarg5));
+  floo::BMXGroupMemberResultPagePtr resultPage;
+  floo::BMXErrorCode result = arg1->searchMembers(*argp2, keyword, resultPage, cursor, imarg6);
+  if (resultPage) {
+    *arg4 = *resultPage;
+  }
+  return (int)result;
+}
+
 int _wrap_BMXGroupService_getInvitationList__SWIG_0(void* imarg1, void* imarg2, NSString* imarg3, int imarg4) {
   floo::BMXGroupService *arg1 = (floo::BMXGroupService *) 0 ;
   BMXGroupInvitationPagePtr *arg2 = 0 ;
@@ -22953,6 +23080,12 @@ void _wrap_BMXGroupServiceListener_onSharedFileUpdated(void* imarg1, void* imarg
   arg3 = *argp3; 
   
   (arg1)->onSharedFileUpdated(arg2,arg3);
+}
+
+void _wrap_BMXGroupServiceListener_onPinnedMessagesUpdated(void* imarg1, long long imarg2, NSString* imarg3) {
+  floo::BMXGroupServiceListener *arg1 = (floo::BMXGroupServiceListener *)imarg1;
+  std::string arg3 = getStdString(imarg3);
+  (arg1)->onPinnedMessagesUpdated((int64_t)imarg2, arg3);
 }
 
 void _wrap_BMXGroupServiceListener_onBlockListAdded(void* imarg1, void* imarg2, void* imarg3) {

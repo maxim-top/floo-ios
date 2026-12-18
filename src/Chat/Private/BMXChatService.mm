@@ -88,6 +88,26 @@
     self->clientPtr->getChatService().sendMessage([message getMessagePtr]);
 }
 
+- (void)sendCardMessage:(BMXMessageObject *)message {
+    self->clientPtr->getChatService().sendCardMessage([message getMessagePtr]);
+}
+
+- (void)prepareCardMessage:(BMXMessageObject *)message {
+    self->clientPtr->getChatService().prepareCardMessage([message getMessagePtr]);
+}
+
+- (void)retryCardMessage:(BMXMessageObject *)message {
+    self->clientPtr->getChatService().retryCardMessage([message getMessagePtr]);
+}
+
+- (void)cancelCardTransfer:(BMXMessageObject *)message {
+    self->clientPtr->getChatService().cancelCardTransfer([message getMessagePtr]);
+}
+
+- (BOOL)isCardMessageReady:(BMXMessageObject *)message {
+    return self->clientPtr->getChatService().isCardMessageReady([message getMessagePtr]);
+}
+
 /**
  重新发送消息，消息状态变化会通过listener通知
  **/

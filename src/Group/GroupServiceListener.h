@@ -130,6 +130,8 @@ namespace floosdk {
          * 共享文件更新文件名
          **/
         virtual void onSharedFileUpdated(floo::BMXGroupPtr group, floo::BMXGroup::SharedFilePtr sharedFile) override;
+
+        virtual void onPinnedMessagesUpdated(int64_t groupId, const std::string& content) override;
         
         
         virtual void addDelegate(id<BMXGroupServiceProtocol> delegate, dispatch_queue_t queue);

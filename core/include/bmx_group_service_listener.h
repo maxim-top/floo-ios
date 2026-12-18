@@ -206,6 +206,9 @@ public:
    **/
   virtual void onSharedFileUpdated(BMXGroupPtr group, BMXGroup::SharedFilePtr sharedFile) {}
 
+  /** @brief 群消息置顶列表发生变化，content 为服务器通知 JSON。 */
+  virtual void onPinnedMessagesUpdated(int64_t groupId, const std::string& content) {}
+
   /**
    * @brief 添加黑名单
    * @param group 添加黑名单的群组

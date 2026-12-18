@@ -36,6 +36,9 @@ public:
     int64_t mUid;
     std::string mGroupNickname;
     int64_t mCreateTime;
+    std::string mAvatar;
+    std::string mNickname;
+    std::string mUsername;
   };
   typedef std::shared_ptr<Member> MemberPtr;
   typedef std::vector<MemberPtr> MemberList;

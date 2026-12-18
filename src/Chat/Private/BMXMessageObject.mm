@@ -24,9 +24,91 @@
 #import "BMXMessageObject+Private.h"
 #import "BMXMessageAttachment+Private.h"
 #import "BMXStringUtil.h"
+#import <UIKit/UIKit.h>
 
 #include "bmx_message.h"
 #import "BMXMessageConfig+Private.h"
+
+@interface BMXCardContentItem ()
+@property (nonatomic, assign) floo::BMXCardContentItemPtr contentPtr;
+@end
+
+@implementation BMXCardContentItem
+
+- (instancetype)initWithCardContentPtr:(floo::BMXCardContentItemPtr)contentPtr {
+    if (self = [super init]) {
+        _contentPtr = contentPtr;
+    }
+    return self;
+}
+
+- (floo::BMXCardContentItemPtr)getCardContentPtr { return self.contentPtr; }
+
++ (instancetype)textItemWithId:(NSString *)itemId text:(NSString *)text {
+    return [[self alloc] initWithCardContentPtr:floo::BMXCardContentItem::createText(
+        [BMXStringUtil toStdString:itemId], [BMXStringUtil toStdString:text])];
+}
+
++ (instancetype)imageItemWithId:(NSString *)itemId path:(NSString *)path displayName:(NSString *)displayName mimeType:(NSString *)mimeType size:(CGSize)size {
+    return [[self alloc] initWithCardContentPtr:floo::BMXCardContentItem::createImage(
+        [BMXStringUtil toStdString:itemId], [BMXStringUtil toStdString:path],
+        [BMXStringUtil toStdString:displayName], [BMXStringUtil toStdString:mimeType],
+        size.width, size.height)];
+}
+
++ (instancetype)voiceItemWithId:(NSString *)itemId path:(NSString *)path displayName:(NSString *)displayName mimeType:(NSString *)mimeType duration:(NSInteger)duration {
+    return [[self alloc] initWithCardContentPtr:floo::BMXCardContentItem::createVoice(
+        [BMXStringUtil toStdString:itemId], [BMXStringUtil toStdString:path],
+        [BMXStringUtil toStdString:displayName], [BMXStringUtil toStdString:mimeType],
+        (int)duration)];
+}
+
++ (instancetype)videoItemWithId:(NSString *)itemId path:(NSString *)path displayName:(NSString *)displayName mimeType:(NSString *)mimeType duration:(NSInteger)duration size:(CGSize)size thumbnailPath:(NSString *)thumbnailPath {
+    return [[self alloc] initWithCardContentPtr:floo::BMXCardContentItem::createVideo(
+        [BMXStringUtil toStdString:itemId], [BMXStringUtil toStdString:path],
+        [BMXStringUtil toStdString:displayName], [BMXStringUtil toStdString:mimeType],
+        (int)duration, size.width, size.height, [BMXStringUtil toStdString:thumbnailPath])];
+}
+
++ (instancetype)fileItemWithId:(NSString *)itemId path:(NSString *)path displayName:(NSString *)displayName mimeType:(NSString *)mimeType {
+    return [[self alloc] initWithCardContentPtr:floo::BMXCardContentItem::createFile(
+        [BMXStringUtil toStdString:itemId], [BMXStringUtil toStdString:path],
+        [BMXStringUtil toStdString:displayName], [BMXStringUtil toStdString:mimeType])];
+}
+
++ (UIImage *)defaultPlaceholderImage {
+    CGSize size = CGSizeMake(64, 64);
+    UIGraphicsBeginImageContextWithOptions(size, NO, 0);
+    [[UIColor colorWithWhite:0.92 alpha:1] setFill];
+    UIRectFill((CGRect){CGPointZero, size});
+    NSDictionary *attributes = @{NSFontAttributeName: [UIFont boldSystemFontOfSize:28],
+                                 NSForegroundColorAttributeName: [UIColor colorWithWhite:0.55 alpha:1]};
+    NSString *mark = @"!";
+    CGSize markSize = [mark sizeWithAttributes:attributes];
+    [mark drawAtPoint:CGPointMake((size.width - markSize.width) / 2,
+                                  (size.height - markSize.height) / 2)
+        withAttributes:attributes];
+    UIImage *image = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    return image;
+}
+
+- (NSString *)itemId { return [BMXStringUtil stdToNSString:self.contentPtr->itemId()]; }
+- (BMXCardContentType)type { return (BMXCardContentType)self.contentPtr->type(); }
+- (NSString *)text { return [BMXStringUtil stdToNSString:self.contentPtr->text()]; }
+- (NSString *)localPath { return [BMXStringUtil stdToNSString:self.contentPtr->localPath()]; }
+- (NSString *)remoteUrl { return [BMXStringUtil stdToNSString:self.contentPtr->remoteUrl()]; }
+- (NSString *)displayName { return [BMXStringUtil stdToNSString:self.contentPtr->displayName()]; }
+- (NSString *)mimeType { return [BMXStringUtil stdToNSString:self.contentPtr->mimeType()]; }
+- (long long)fileLength { return self.contentPtr->fileLength(); }
+- (NSInteger)duration { return self.contentPtr->duration(); }
+- (CGSize)mediaSize { return CGSizeMake(self.contentPtr->width(), self.contentPtr->height()); }
+- (NSString *)thumbnailPath { return [BMXStringUtil stdToNSString:self.contentPtr->thumbnailPath()]; }
+- (NSString *)thumbnailUrl { return [BMXStringUtil stdToNSString:self.contentPtr->thumbnailUrl()]; }
+- (BMXCardTransferStatus)transferStatus { return (BMXCardTransferStatus)self.contentPtr->transferStatus(); }
+- (BOOL)usesPlaceholder { return self.contentPtr->usesPlaceholder(); }
+
+@end
 
 @interface BMXMessageObject ()
 
@@ -47,6 +129,26 @@
         
         std::string contentStr = [BMXStringUtil toStdString:content];
         self.messagePtr  =  floo::BMXMessage::createMessage(fromId, toId, (floo::BMXMessage::MessageType)mtype, conversationId, contentStr);
+    }
+    return self;
+}
+
+- (instancetype)initWithBMXCardContents:(NSArray<BMXCardContentItem *> *)contents
+                                  fromId:(long long)fromId
+                                    toId:(long long)toId
+                                    type:(BMXMessageType)mtype
+                          conversationId:(long long)conversationId {
+    if (self = [super init]) {
+        floo::BMXCardContentItemList items;
+        for (BMXCardContentItem *item in contents) {
+            if (![item isKindOfClass:[BMXCardContentItem class]] || ![item getCardContentPtr]) {
+                return nil;
+            }
+            items.push_back([item getCardContentPtr]);
+        }
+        self.messagePtr = floo::BMXMessage::createCardMessage(
+            fromId, toId, (floo::BMXMessage::MessageType)mtype, conversationId, items);
+        if (!self.messagePtr) return nil;
     }
     return self;
 }
@@ -265,6 +367,19 @@
         return @"";
     }
     return [BMXStringUtil stdToNSString:self.messagePtr->extension()];
+}
+
+- (BOOL)isCardMessage {
+    return self.messagePtr && self.messagePtr->isCardMessage();
+}
+
+- (NSArray<BMXCardContentItem *> *)cardContents {
+    if (!self.messagePtr) return @[];
+    NSMutableArray<BMXCardContentItem *> *result = [NSMutableArray array];
+    for (const floo::BMXCardContentItemPtr &item : self.messagePtr->cardContentItems()) {
+        if (item) [result addObject:[[BMXCardContentItem alloc] initWithCardContentPtr:item]];
+    }
+    return result;
 }
 
 - (void)setExtensionJson:(NSString *)extensionJson {

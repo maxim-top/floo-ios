@@ -34,6 +34,19 @@
 - (void)messageAttachmentUploadProgressChanged:(BMXMessageObject *)message
                                 percent:(int)percent;
 
+- (void)cardMessageUploadProgressChanged:(BMXMessageObject *)message
+                                   itemId:(NSString *)itemId
+                              itemPercent:(int)itemPercent
+                             totalPercent:(int)totalPercent;
+
+- (void)cardMessageDownloadProgressChanged:(BMXMessageObject *)message
+                                     itemId:(NSString *)itemId
+                                itemPercent:(int)itemPercent
+                               totalPercent:(int)totalPercent;
+
+/** 全部下载任务已经结束；error非空时失败项使用默认图片。 */
+- (void)cardMessagePrepared:(BMXMessageObject *)message error:(BMXError *)error;
+
 /**
  * 消息撤回状态发送变化
  **/
@@ -137,5 +150,4 @@
 - (void)conversationTotalCountChanged:(NSInteger)unreadCount;
 
 @end
-
 

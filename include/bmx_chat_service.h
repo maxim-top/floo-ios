@@ -48,6 +48,27 @@ public:
   virtual void sendMessage(BMXMessagePtr msg) = 0;
 
   /**
+   * @brief 发送卡片消息。全部文件类附件上传成功后才发送文本消息。
+   * @param msg 通过BMXMessage::createCardMessage创建的消息
+   **/
+  virtual void sendCardMessage(BMXMessagePtr msg) = 0;
+
+  // Upload draft attachments only. Does not insert or send a chat message.
+  virtual BMXErrorCode uploadCardAttachments(BMXMessagePtr msg) = 0;
+
+  /** @brief 下载卡片尚未准备完成的文件项。全部任务结束后回调。 */
+  virtual void prepareCardMessage(BMXMessagePtr msg) = 0;
+
+  /** @brief 重试卡片中下载失败或取消的文件项。 */
+  virtual void retryCardMessage(BMXMessagePtr msg) = 0;
+
+  /** @brief 取消卡片当前正在进行的上传或下载。 */
+  virtual void cancelCardTransfer(BMXMessagePtr msg) = 0;
+
+  /** @brief 卡片是否已可展示；失败项使用默认占位。 */
+  virtual bool isCardMessageReady(BMXMessagePtr msg) = 0;
+
+  /**
    @brief 重新发送消息，消息状态变化会通过listener通知
    @param msg 重新发送的消息
    **/
@@ -290,6 +311,27 @@ public:
    * @param listener 聊天监听者
    **/
   virtual void removeChatListener(BMXChatServiceListener* listener) = 0;
+
+  /**
+   * @brief 置顶会话
+   * @param conversationId 需要置顶的会话id
+   * @return BMXErrorCode
+   **/
+  virtual BMXErrorCode pinConversation(int64_t conversationId) = 0;
+
+  /**
+   * @brief 取消置顶会话
+   * @param conversationId 需要取消置顶的会话id
+   * @return BMXErrorCode
+   **/
+  virtual BMXErrorCode unpinConversation(int64_t conversationId) = 0;
+
+  /**
+   * @brief 获取置顶会话id列表
+   * @param conversationIds 置顶会话id列表，初始传入空列表
+   * @return BMXErrorCode
+   **/
+  virtual BMXErrorCode getPinnedConversationList(std::vector<int64_t>& conversationIds) = 0;
 
 protected:
   BMXChatService() {}
